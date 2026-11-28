@@ -2517,12 +2517,13 @@
     }
 
     function isPurchasableJet(jet) {
-      return !!jet && !jet.hidden && !isDefaultJet(jet.id) && !retiredJetIds.has(jet.id) && !isWorldWarChapter();
+      return !!jet && (!jet.hidden || jet.id === 'mobius') && !isDefaultJet(jet.id) && !retiredJetIds.has(jet.id) && !isWorldWarChapter();
     }
 
     function jetPurchasePrice(jet) {
       if (!isPurchasableJet(jet)) return 0;
       const fixedPrices = {
+        mobius: 100000,
         kf21: 20100,
         su30: 6400,
         su47: 7200,
@@ -2584,6 +2585,7 @@
       }
       save.coins -= cost;
       save.unlockedJets[id] = true;
+      if (jet.hidden) save.hiddenSecretJets[id] = false;
       save.selectedJet = id;
       storeSave();
       renderUI();
@@ -12201,7 +12203,7 @@
       const codexEl = document.getElementById('codex');
 
       if (tab === 'jets') {
-        jetsEl.innerHTML = currentJetPool().filter(j => !j.hidden || isJetPurchased(j.id)).map(j => {
+        jetsEl.innerHTML = currentJetPool().filter(j => !j.hidden || j.id === 'mobius' || isJetPurchased(j.id)).map(j => {
           const selected = j.id === save.selectedJet;
           const purchased = isJetPurchased(j.id);
           const price = jetPurchasePrice(j);
